@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Pegawai - Gaji</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 40px;
+        background: #f7f9fc;
+      }
+      h1 {
+        text-align: center;
+        color: #2c3e50;
+      }
+      .filter {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      select {
+        padding: 8px 12px;
+        font-size: 14px;
+      }
+      table {
+        width: 80%;
+        margin: 0 auto;
+        border-collapse: collapse;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      th,
+      td {
+        border: 1px solid #bdc3c7;
+        padding: 10px 15px;
+        text-align: center;
+      }
+      thead {
+        background-color: #3498db;
+        color: white;
+      }
+      tfoot {
+        background-color: #2ecc71;
+        color: white;
+        font-weight: bold;
+      }
+      tbody tr:nth-child(even) {
+        background-color: #ecf0f1;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Data Pegawai</h1>
+
+    <!-- Dropdown filter jabatan -->
+    <div class="filter">
+      <label for="jabatanFilter"><b>Pilih Jabatan:</b></label>
+      <select id="jabatanFilter">
+        <option value="all">Semua Jabatan</option>
+        <option value="manajer">Manajer</option>
+        <option value="asisten manajer">Asisten Manajer</option>
+        <option value="staff">Staff</option>
+      </select>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nama Pegawai</th>
+          <th>Umur</th>
+          <th>Jabatan</th>
+          <th>Status</th>
+          <th>Gaji Pokok (Rp)</th>
+          <th>Tunjangan Jabatan (Rp)</th>
+          <th>BPJS (Rp)</th>
+          <th>Tunjangan Keluarga (Rp)</th>
+          <th>Total Gaji (Rp)</th>
+        </tr>
+      </thead>
+      <tbody id="pegawaiData"></tbody>
+      <tfoot id="totalGajiFooter"></tfoot>
+    </table>
+
+    <script>
+      // Data Pegawai
+      let pegawaiList = [
+        { nama: "Dodi Prayodi", umur: 25, jabatan: "Manajer", status: "Menikah" },
+        { nama: "Ani Susanti", umur: 28, jabatan: "Asisten Manajer", status: "Belum Menikah" },
+        { nama: "Budi Santoso", umur: 22, jabatan: "Staff", status: "Belum Menikah" },
+      ];
+
+      // Fungsi hitung gaji pokok berdasarkan jabatan
+      function hitungGajiPokok(jabatan) {
+        if (jabatan.toLowerCase() === "manajer") return 15000000;
+        else if (jabatan.toLowerCase() === "asisten manajer") return 10000000;
+        else if (jabatan.toLowerCase() === "staff") return 5000000;
+        else return 0;
+      }
+
+      // Fungsi render tabel
+      function renderTabel(filterJabatan = "all") {
+        let tbody = document.getElementById("pegawaiData");
+        let tfoot = document.getElementById("totalGajiFooter");
+        tbody.innerHTML = "";
+        tfoot.innerHTML = "";
+
+        let totalGapok = 0,
+          totalTunjanganJabatan = 0,
+          totalBpjs = 0,
+          totalTunjanganKeluarga = 0,
+          totalGaji = 0;
+
+        pegawaiList.forEach((p) => {
+          if (filterJabatan !== "all" && p.jabatan.toLowerCase() !== filterJabatan) {
+            return; // skip jika tidak sesuai filter
+          }
+
+          let gapok = hitungGajiPokok(p.jabatan);
+          let tunjanganJabatan = 0.15 * gapok;
+          let bpjs = 0.1 * gapok;
+          let tunjanganKeluarga = p.status.toLowerCase() === "menikah" ? 0.2 * gapok : 0;
+          let total = gapok + tunjanganJabatan + bpjs + tunjanganKeluarga;
+
+          totalGapok += gapok;
+          totalTunjanganJabatan += tunjanganJabatan;
+          totalBpjs += bpjs;
+          totalTunjanganKeluarga += tunjanganKeluarga;
+          totalGaji += total;
+
+          let tr = document.createElement("tr");
+          let dataRow = [p.nama, p.umur, p.jabatan, p.status, gapok.toLocaleString("id-ID"), tunjanganJabatan.toLocaleString("id-ID"), bpjs.toLocaleString("id-ID"), tunjanganKeluarga.toLocaleString("id-ID"), total.toLocaleString("id-ID")];
+
+          dataRow.forEach((item) => {
+            let td = document.createElement("td");
+            td.innerText = item;
+            tr.appendChild(td);
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        // Render total
+        tfoot.innerHTML = `
+                <tr>
+                    <td colspan="4">Total Gaji Semua Pegawai</td>
+                    <td>${totalGapok.toLocaleString("id-ID")}</td>
+                    <td>${totalTunjanganJabatan.toLocaleString("id-ID")}</td>
+                    <td>${totalBpjs.toLocaleString("id-ID")}</td>
+                    <td>${totalTunjanganKeluarga.toLocaleString("id-ID")}</td>
+                    <td>${totalGaji.toLocaleString("id-ID")}</td>
+                </tr>
+            `;
+      }
+
+      // Jalankan pertama kali
+      renderTabel();
+
+      // Event listener filter jabatan
+      document.getElementById("jabatanFilter").addEventListener("change", function () {
+        renderTabel(this.value);
+      });
+    </script>
+  </body>
+</html>
